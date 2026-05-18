@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Study Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header>
+    <h1>AI Study Assistant</h1>
+    <p class="tag">Summarize notes, make flashcards, create quizzes, and chat by subject.</p>
+  </header>
+
+  <main>
+    <section class="panel subject-panel">
+      <h2>Subjects</h2>
+
+      <div class="subject-controls">
+        <select id="subjectSelect">
+          <option value="">Choose a subject</option>
+        </select>
+
+        <input id="newSubject" type="text" placeholder="Example: Biology">
+
+        <button id="addSubjectBtn">Add Subject</button>
+        <button id="openWindowBtn">Open Subject Window</button>
+      </div>
+
+      <p class="muted">
+        Each subject has its own saved chat. You can open subjects in different windows.
+      </p>
+    </section>
+
+    <section class="panel input-panel">
+      <h2>Notes</h2>
+
+      <textarea id="notes" placeholder="Paste or type your study notes here..."></textarea>
+
+      <div class="controls">
+        <button id="summarizeBtn">Summarize Notes</button>
+        <button id="flashcardsBtn">Create Flashcards</button>
+        <button id="quizBtn">Generate Quiz</button>
+        <button id="termsBtn">Find Key Terms</button>
+        <button id="saveBtn">Save Study Set</button>
+      </div>
+    </section>
+
+    <section class="panel output-panel">
+      <h2>Output</h2>
+      <div id="output" class="card">Output appears here.</div>
+    </section>
+
+    <section class="panel chat-panel">
+      <h2>Subject Chat</h2>
+
+      <div id="chatHistory" class="chat-history">
+        Chat messages appear here.
+      </div>
+
+      <div class="chat-input-row">
+        <input id="chatInput" type="text" placeholder="Ask something about this subject...">
+        <button id="sendChatBtn">Send</button>
+      </div>
+    </section>
+
+    <section class="panel saved-panel">
+      <h2>Saved Study Sets</h2>
+      <ul id="savedList" class="saved-list"></ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

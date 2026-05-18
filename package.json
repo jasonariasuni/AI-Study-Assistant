@@ -1,0 +1,15 @@
+{
+  "name": "ai-study-assistant",
+  "version": "1.0.0",
+  "description": "A basic AI-powered study assistant with subject chats and an OpenAI proxy server.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
