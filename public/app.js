@@ -50,17 +50,17 @@ function showStatus(message) {
 
 // ---------- ai ----------
 
-async function askAI(messages) {
-  const response = await fetch("/api/openai", {
+// system tells the ai how to act, messages is the conversation so far
+async function askAI(system, messages) {
+  const response = await fetch("/api/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages })
+    body: JSON.stringify({ system, messages })
   })
 
-  if (!response.ok) throw new Error(`ai request failed with status ${response.status}`)
-
-  const { reply } = await response.json()
-  if (!reply) throw new Error("ai sent back an empty reply")
+  // an empty object covers replies that are not json, like a 404 page
+  const { reply, error } = await response.json().catch(() => ({}))
+  if (!reply) throw new Error(error || "The study assistant server isn't responding.")
   return reply
 }
 
@@ -142,12 +142,14 @@ async function runTool(name) {
   showStatus(`Making your ${title.toLowerCase()}...`)
 
   try {
-    const reply = await askAI([
-      { role: "system", content: "You are a study assistant. Reply in plain text with no markdown and no intro." },
-      { role: "user", content: `${prompt}\n\nSubject: ${subject}\n\nNotes:\n${notes}` }
-    ])
+    const reply = await askAI(
+      "You are a study assistant. Reply in plain text with no markdown and no intro.",
+      [{ role: "user", content: `${prompt}\n\nSubject: ${subject}\n\nNotes:\n${notes}` }]
+    )
     showResult(name, reply)
     showStatus(title)
+    // saved in the chat too, so you can ask questions about the result
+    addToChat(subject, "user", `${title} from my notes`)
     addToChat(subject, "assistant", `${title}:\n${reply}`)
     renderChat()
   } catch (error) {
@@ -290,17 +292,21 @@ async function sendChat() {
   try {
     // only the last 20 messages are sent, to keep long chats fast and cheap
     const recent = getChat(subject).slice(-20).map(({ role, text }) => ({ role, content: text }))
-    const reply = await askAI([
-      { role: "system", content: `You are a study assistant for ${subject}. Explain things clearly, in plain text with no markdown.` },
-      ...recent
-    ])
+
+    // claude needs the first message to be from the user
+    while (recent[0].role === "assistant") recent.shift()
+
+    const reply = await askAI(
+      `You are a study assistant for ${subject}. Explain things clearly and briefly, in plain text with no markdown.`,
+      recent
+    )
     addToChat(subject, "assistant", reply)
     renderChat()
   } catch (error) {
     console.warn(error)
     // shown but not saved, so the ai never sees its own error messages later
     waiting.className = "bubble assistant failed"
-    waiting.textContent = "Chat needs the AI, and it couldn't be reached. Check that the server is running and .env has your API key."
+    waiting.textContent = `No answer this time. ${error.message}`
   }
 
   $("sendChat").disabled = false
