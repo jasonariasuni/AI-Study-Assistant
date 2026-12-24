@@ -44,8 +44,10 @@ function make(tag, className, text = "") {
   return element
 }
 
-function showStatus(message) {
+// the reason is a smaller second line, used when something went wrong
+function showStatus(message, reason = "") {
   $("status").textContent = message
+  $("reason").textContent = reason
 }
 
 // ---------- ai ----------
@@ -156,9 +158,11 @@ async function runTool(name) {
     console.warn(error)
     const result = offline(notes)
     showResult(name, result)
-    showStatus(result
-      ? `${title} (offline mode, made without AI)`
-      : "These notes are too short for that. Add a few full sentences.")
+    if (result) {
+      showStatus(`${title} (offline mode)`, `Made without AI. ${error.message}`)
+    } else {
+      showStatus("These notes are too short for that. Add a few full sentences.")
+    }
   }
 
   setBusy(false)
@@ -290,11 +294,8 @@ async function sendChat() {
   $("chat").scrollTop = $("chat").scrollHeight
 
   try {
-    // only the last 20 messages are sent, to keep long chats fast and cheap
-    const recent = getChat(subject).slice(-20).map(({ role, text }) => ({ role, content: text }))
-
-    // claude needs the first message to be from the user
-    while (recent[0].role === "assistant") recent.shift()
+    // only the last 10 messages are sent, so long chats stay under the free ai limit
+    const recent = getChat(subject).slice(-10).map(({ role, text }) => ({ role, content: text }))
 
     const reply = await askAI(
       `You are a study assistant for ${subject}. Explain things clearly and briefly, in plain text with no markdown.`,
