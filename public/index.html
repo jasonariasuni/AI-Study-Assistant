@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Study Assistant</title>
+  <meta name="description" content="Turn your notes into summaries, flashcards, quizzes and key terms, and chat about each subject.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Gabarito:wght@600;800&family=Kalam:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="hero">
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#workspace">Workspace</a>
+      <a href="#saved">Saved sets</a>
+    </nav>
+
+    <div class="intro">
+      <h1>AI Study Assistant</h1>
+      <p>Paste your notes and get a summary, flashcards, a quiz or key terms. Keep a separate chat for every subject.</p>
+      <a class="button" href="#workspace">Start studying</a>
+    </div>
+
+    <!-- decorative index cards, they spread apart on scroll -->
+    <div class="hero-cards" aria-hidden="true">
+      <div class="index-card one">
+        <b>Astronomy</b>
+        <svg viewBox="0 0 200 110"><ellipse cx="100" cy="55" rx="88" ry="30"/><ellipse cx="100" cy="55" rx="54" ry="17"/><circle class="fill" cx="100" cy="55" r="10"/><circle class="solid" cx="172" cy="38" r="7"/><circle class="solid" cx="52" cy="63" r="5"/></svg>
+      </div>
+      <div class="index-card two">
+        <b>Geometry</b>
+        <svg viewBox="0 0 200 110"><path class="fill" d="M40 96V14l112 82z"/><path d="M40 82h14v14M126 96q0-12 8-14"/><text x="22" y="62">a</text><text x="92" y="109">b</text><text x="104" y="48">c</text></svg>
+      </div>
+      <div class="index-card three">
+        <b>Biology</b>
+        <svg viewBox="0 0 200 110"><path class="fill" d="M22 88C30 26 96 2 182 14c-4 70-70 104-140 78z"/><path d="M8 104C50 74 100 46 160 26M62 73l-2-34M62 73l42 14M98 53l0-32M98 53l44 14"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="how" class="demo">
+      <div class="stage">
+        <div class="story">
+          <h2>From notes to a quiz</h2>
+          <ol class="steps">
+            <li class="active"><h3>Paste your notes</h3><p>Class notes, a textbook page or a study guide all work.</p></li>
+            <li><h3>Find the key terms</h3><p>The words that matter most get picked out and explained.</p></li>
+            <li><h3>Make flashcards</h3><p>The important ideas become cards you can flip.</p></li>
+            <li><h3>Quiz yourself</h3><p>Answer first, then check how you did.</p></li>
+          </ol>
+        </div>
+
+        <!-- drawing of the steps, motion.js plays it on scroll -->
+        <div class="desk" aria-hidden="true">
+          <div class="paper">
+            <b>Photosynthesis</b>
+            <p>Plants turn light into chemical energy. It happens inside the <mark>chloroplast</mark>, where <mark>chlorophyll</mark> absorbs light. The <mark>Calvin cycle</mark> then uses carbon dioxide to build glucose.</p>
+          </div>
+          <div class="mini a"><span class="face front">Where does it happen?</span></div>
+          <div class="mini b"><span class="face front">What builds glucose?</span></div>
+          <div class="mini c"><span class="face front">What absorbs light?</span><span class="face back">Chlorophyll</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workspace" class="band workspace">
+      <h2 class="rise">Your workspace</h2>
+
+      <div class="subject-bar rise">
+        <div id="subjects" class="tabs" role="group" aria-label="Subjects"></div>
+        <form id="subjectForm" class="row">
+          <input id="newSubject" aria-label="New subject" placeholder="New subject" maxlength="40" autocomplete="off">
+          <button class="button">Add</button>
+        </form>
+      </div>
+
+      <div class="binder rise">
+        <div class="column">
+          <div class="heading">
+            <label for="notes">Notes</label>
+            <button id="sample" class="text-button" type="button">Try sample notes</button>
+          </div>
+          <textarea id="notes" placeholder="Paste or type your study notes here"></textarea>
+          <div class="tools">
+            <button class="tool" type="button" data-tool="summary">Summarize</button>
+            <button class="tool" type="button" data-tool="flashcards">Make flashcards</button>
+            <button class="tool" type="button" data-tool="quiz">Quiz me</button>
+            <button class="tool" type="button" data-tool="terms">Find key terms</button>
+          </div>
+          <form id="saveForm" class="row">
+            <input id="setName" aria-label="Study set name" maxlength="80" autocomplete="off">
+            <button class="button">Save set</button>
+          </form>
+        </div>
+
+        <div class="column">
+          <p id="status" class="status" role="status">Results</p>
+          <div id="output" class="output">
+            <p class="empty">Add your notes, then pick a tool. What it makes will show up here.</p>
+          </div>
+        </div>
+
+        <div class="column chat-column">
+          <div class="heading">
+            <h3 id="chatTitle">Chat</h3>
+            <button id="openWindow" class="text-button" type="button">Open in new window</button>
+          </div>
+          <div id="chat" class="chat" role="log" aria-label="Chat messages" tabindex="0"></div>
+          <form id="chatForm" class="row">
+            <input id="chatInput" aria-label="Your question" placeholder="Ask a question about this subject" autocomplete="off">
+            <button id="sendChat" class="button">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="saved" class="band saved">
+      <h2 class="rise">Saved study sets</h2>
+      <p id="savedEmpty" class="rise">Nothing saved yet. Sets you save in the workspace are kept in this browser.</p>
+      <ul id="savedList" class="rise"></ul>
+    </section>
+  </main>
+
+  <script src="motion.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
