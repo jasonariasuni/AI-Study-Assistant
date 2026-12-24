@@ -1,90 +1,59 @@
-# AI-Powered Study Assistant
+# AI Study Assistant
 
-A basic web app that helps students study by summarizing notes, creating flashcards, generating quiz questions, and finding key terms.
+A web app that turns study notes into summaries, flashcards, quizzes and key terms, with a separate chat for each subject.
 
 ## Features
 
-- Paste study notes
-- Generate summaries
-- Create flashcards
-- Make quiz questions
-- Find important terms
+- Summarize notes into a few short points
+- Make flashcards you can click to flip
+- Take a short quiz and reveal the answers
+- Find key terms with definitions
+- Keep a separate saved chat for each subject, and open subjects in their own windows
+- Save study sets in the browser
+- Offline mode: the four study tools still work without an API key, using simple text rules
 
-## Technologies Used
+## Built with
 
-- HTML
-- CSS
-- JavaScript
-- AI API planned
+- HTML, CSS and JavaScript, with no front-end framework
+- Node.js and Express
+- Groq API, which runs the open gpt-oss-120b model and has a free plan
 
-## Future Improvements
+## Run it locally
 
-- Connect to OpenAI or Gemini API
-- Save notes to local storage
-- Add login system
-- Add different study modes
-- Export flashcards
+You need Node.js 20 or newer.
 
-## Run locally
+1. Install the packages:
 
-1. Open [index.html](index.html) in your browser.
-2. Paste or type notes into the input area.
-3. Use the buttons to generate a summary, flashcards, quiz, or key terms.
-4. Save study sets locally with the "Save Study Set" button.
+   ```bash
+   npm install
+   ```
 
-This version supports calling the OpenAI API directly from the browser (client-side) for quick testing.
+2. Copy `.env.example` to `.env` and add a free API key from the [Groq Console](https://console.groq.com/keys). Skip this step to use offline mode. The chat needs a key.
 
-Using OpenAI from the browser
+   ```
+   GROQ_API_KEY=your-api-key-here
+   ```
 
-- Enter your OpenAI API key in the input near the top of the page and check "Enable OpenAI".
-- When enabled, the app will call the OpenAI Chat Completions endpoint (`gpt-3.5-turbo`) to generate summaries, flashcards, quizzes, and key terms.
+3. Start the server:
 
-Security note
+   ```bash
+   npm start
+   ```
 
-- Calling OpenAI directly from the browser exposes your API key to users and is NOT recommended for production.
-- For production, implement a small server-side proxy that stores the API key securely and forwards requests from the frontend.
+4. Open `http://localhost:3000`
 
-If OpenAI is not enabled, the app falls back to the local mock helpers in `app.js`.
+## How it works
 
-## Multi-subject chat windows
+| File | What it does |
+|------|--------------|
+| `server.js` | Serves the website and passes questions to Groq |
+| `public/index.html` | The page |
+| `public/app.js` | Study tools, chats and saved sets |
+| `public/motion.js` | Scroll animations |
+| `public/style.css` | Styles |
 
-Each subject has its own chat history stored in localStorage. You can:
+The browser sends questions to the server, and the server adds the API key before calling Groq. This way the key never reaches the browser. The `.env` file is in `.gitignore` so it doesn't get committed.
 
-- Create new subjects using the "Add Subject" button
-- Switch between subjects using the dropdown
-- Open a subject in a new window using "Open Subject in New Window"
-- Each window maintains its own independent chat history
+The server has no login or rate limit, so add those before putting it on the public internet with your own key.
 
-## Using the proxy server (recommended for production)
-
-### Setup
-
-1. Install dependencies:
-
-```bash
-npm install
-```
-
-2. Create a `.env` file in the project root and add your OpenAI API key:
-
-```
-OPENAI_API_KEY=sk-your-key-here
-```
-
-**Security:** Never commit the `.env` file to GitHub. Add it to `.gitignore`.
-
-3. Start the proxy server:
-
-```bash
-node server.js
-```
-
-4. Open your browser and go to `http://localhost:3000`
-
-5. In the app, enter `http://localhost:3000/api/openai` as the proxy URL and check "Use Proxy"
-
-### Why use the proxy?
-
-- Your OpenAI API key stays on your server and never reaches the browser
-- The frontend just sends prompts and receives responses
-- Much safer for production use
+Groq's free plan allows about 100 requests a day and 8,000 tokens a minute, shared by everyone using the same key. If a limit is hit, the app says so and the study tools switch to offline mode. See [Groq's rate limits](https://console.groq.com/docs/rate-limits) for current numbers.
